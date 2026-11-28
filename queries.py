@@ -1,7 +1,7 @@
 """SQL queries for the queue, written with text() and named parameters."""
 from sqlalchemy import text
 
-from models import db
+from models import db, Family, Ticket
 
 WAITING_LIST = text("""
     SELECT t.id,
@@ -112,3 +112,22 @@ BARANGAY_DAILY_REPORT = text("""
 
 def barangay_daily_report():
     return db.session.execute(BARANGAY_DAILY_REPORT).mappings().all()
+
+
+def call_next(barangay_id):
+    """Call the oldest waiting ticket for a barangay. Two staff can never get the same one."""
+    stmt = (
+        db.select(Ticket)
+        .join(Family, Family.id == Ticket.family_id)
+        .where(Family.barangay_id == barangay_id, Ticket.status == "waiting")
+        .order_by(Ticket.created_at, Ticket.id)
+        .limit(1)
+        .with_for_update(of=Ticket, skip_locked=True)
+    )
+    t = db.session.scalars(stmt).first()
+    if t is None:
+        return None
+    t.status = "called"
+    t.called_at = db.func.now()
+    db.session.commit()
+    return t

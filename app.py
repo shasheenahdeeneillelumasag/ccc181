@@ -15,7 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Barangay, Family, Ticket, db
-from queries import waiting_list, queue_position, barangay_daily_report, daily_summary, services_today
+from queries import waiting_list, queue_position, barangay_daily_report, daily_summary, services_today, call_next as call_next_ticket
 
 load_dotenv()
 
@@ -192,28 +192,16 @@ def staff_reports():
         services=services_today(),
         barangay_days=barangay_daily_report(),
     )
- 
+
 @app.post("/staff/call-next")
 def call_next():
-    barangay_id = request.form.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status == "waiting")
-            .order_by(Ticket.created_at)
-            .limit(1))
-    if barangay_id:
-        stmt = (stmt.join(Family, Ticket.family_id == Family.id)
-                    .where(Family.barangay_id == barangay_id))
-    nxt = db.session.scalar(stmt)
-    if nxt is None:
-        flash("No one is waiting.", "warning")
+    service_id = request.form.get("service_id", type=int)
+    t = call_next_ticket(service_id) if service_id else None
+    if t is None:
+        flash("No one is waiting for that barangay.", "info")
     else:
-        nxt.status = "called"
-        nxt.called_at = func.now()
-        db.session.commit()
-        flash(f"Ticket #{nxt.id} is called.", "info")
-    return redirect(url_for("staff_dashboard", service_id=barangay_id))
- 
- 
+        flash(f"Ticket #{t.id} called.", "info")
+    return redirect(url_for("staff_dashboard", service_id=service_id))
 STAFF_ACTIONS = {"call": "called", "serve": "received", "no-show": "no-show"}
 
 
