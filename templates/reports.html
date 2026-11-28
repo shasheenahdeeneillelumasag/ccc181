@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Reports · ReliefQ{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Staff reports</h1>
+  <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to dashboard</a>
+</div>
+
+<h2 class="h5 mt-4 mb-2">Today by barangay</h2>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle bg-white">
+    <caption>Tickets joined today per barangay, including barangays with zero tickets</caption>
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Barangay</th>
+        <th scope="col">Tickets today</th>
+        <th scope="col">Average wait</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in services %}
+      <tr>
+        <td>{{ s.name }}</td>
+        <td>{{ s.tickets }}</td>
+        <td>
+          {% if s.avg_wait is not none %}
+            {{ (s.avg_wait.total_seconds() // 60)|int }} min
+          {% else %}
+            &mdash;
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5 mt-4 mb-2">Daily summary (last 7 days)</h2>
+{% if days %}
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle bg-white">
+    <caption>Daily ticket outcomes across all barangays</caption>
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Joined</th>
+        <th scope="col">Received</th>
+        <th scope="col">No-show</th>
+        <th scope="col">Left</th>
+        <th scope="col">Received %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in days %}
+      <tr>
+        <td>{{ d.day }}</td>
+        <td>{{ d.joined }}</td>
+        <td>{{ d.received }}</td>
+        <td>{{ d.no_show }}</td>
+        <td>{{ d.left_queue }}</td>
+        <td>{{ d.received_pct }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="border rounded p-4 text-center bg-white mb-4">
+  <p class="fs-5 mb-1">No tickets recorded yet.</p>
+  <p class="text-body-secondary mb-0">Daily totals will appear here once families join the queue.</p>
+</div>
+{% endif %}
+
+<h2 class="h5 mt-4 mb-2">Daily outcomes by barangay</h2>
+{% if barangay_days %}
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle bg-white">
+    <caption>Families who joined, received goods, did not show up, or left per barangay per day</caption>
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Barangay</th>
+        <th scope="col">Joined</th>
+        <th scope="col">Received</th>
+        <th scope="col">No-show</th>
+        <th scope="col">Left</th>
+        <th scope="col">Received %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in barangay_days %}
+      <tr>
+        <td>{{ r.day }}</td>
+        <td>{{ r.barangay }}</td>
+        <td>{{ r.joined }}</td>
+        <td>{{ r.received }}</td>
+        <td>{{ r.no_show }}</td>
+        <td>{{ r.left_queue }}</td>
+        <td>{{ r.received_pct }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="border rounded p-4 text-center bg-white">
+  <p class="fs-5 mb-1">No barangay activity recorded yet.</p>
+  <p class="text-body-secondary mb-0">Per-barangay counts will appear once families join the queue.</p>
+</div>
+{% endif %}
+{% endblock %}

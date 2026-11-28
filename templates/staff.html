@@ -74,6 +74,9 @@
         <td>
           {% if t.status == "waiting" %}<span class="badge text-bg-warning">Waiting</span>
           {% else %}<span class="badge text-bg-success">Called</span>{% endif %}
+          {% if t.waiting_long %}
+            <span class="badge text-bg-danger">Waiting long</span>
+          {% endif %}
         </td>
         <td class="text-nowrap">
           <form method="post" action="{{ url_for('staff_action', ticket_id=t.id, action='serve') }}" class="d-inline">
