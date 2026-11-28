@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from models import Barangay, Family, Ticket, db
 from queries import waiting_list, queue_position, barangay_daily_report, daily_summary, services_today, call_next as call_next_ticket
+from api import api
 
 load_dotenv()
 
@@ -26,6 +27,8 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
+
+app.register_blueprint(api) 
 
 
 @app.route("/")
