@@ -15,6 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Barangay, Family, Ticket, db
+from queries import waiting_list
 
 load_dotenv()
 
@@ -163,13 +164,7 @@ def delete_ticket(ticket_id):
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .join(Family, Ticket.family_id == Family.id)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Family.barangay_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id)
 
     barangays = all_barangays()
     counts = dict(db.session.execute(
