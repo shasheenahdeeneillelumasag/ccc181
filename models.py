@@ -23,7 +23,7 @@ class Family(db.Model):
     head_name: Mapped[str] = mapped_column(String(100))
     household_size: Mapped[int] = mapped_column()
     barangay_id: Mapped[int] = mapped_column(
-        ForeignKey("barangays.id", ondelete="RESTRICT")
+        ForeignKey("barangays.id", ondelete="RESTRICT"), index=True
     )
     barangay: Mapped["Barangay"] = relationship(back_populates="families")
     tickets: Mapped[list["Ticket"]] = relationship(back_populates="family")
@@ -72,4 +72,11 @@ class Ticket(db.Model):
             unique=True,
             postgresql_where=text("status = 'received'"),
         ),
+        Index(
+            "ix_tickets_waiting",
+            "family_id",
+            "created_at",
+            postgresql_where=text("status = 'waiting'"),
+        ),
+        Index("ix_tickets_created_at", "created_at"),
     )
