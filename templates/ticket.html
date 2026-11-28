@@ -31,9 +31,9 @@
 
           {% if ticket.status in ["waiting", "called"] %}
             <p id="position-text" class="fs-4 fw-semibold mb-0">
-              {% if ahead == 0 %}{% if ticket.status == "called" %}No one is ahead of you.{% else %}You're next!{% endif %}
-              {% elif ahead == 1 %}1 person ahead of you
-              {% else %}{{ ahead }} people ahead of you{% endif %}
+              {% if ticket.status == "called" %}No one is ahead of you.
+              {% elif position == 1 %}You're next!
+              {% elif position %}You are number {{ position }} of {{ in_line }} in line{% endif %}
             </p>
           {% endif %}
         </div>
@@ -69,11 +69,11 @@
     return "You left the queue.";
   }
 
-  function positionFor(status, ahead) {
-    if (status !== "waiting" && status !== "called") return "";
-    if (ahead === 0) return status === "called" ? "No one is ahead of you." : "You're next!";
-    if (ahead === 1) return "1 person ahead of you";
-    return ahead + " people ahead of you";
+  function positionFor(status, position, inLine) {
+    if (status === "called") return "No one is ahead of you.";
+    if (status !== "waiting" || position == null) return "";
+    if (position === 1) return "You're next!";
+    return `You are number ${position} of ${inLine} in line`;
   }
 
   const timer = setInterval(refreshStatus, 10000);
@@ -90,7 +90,7 @@
       document.getElementById("status-text").textContent = messageFor(data.status);
       const position = document.getElementById("position-text");
       if (position) {
-        const text = positionFor(data.status, data.ahead);
+        const text = positionFor(data.status, data.position, data.in_line);
         position.textContent = text;
         position.classList.toggle("d-none", text === "");
       }

@@ -15,7 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Barangay, Family, Ticket, db
-from queries import waiting_list
+from queries import waiting_list, queue_position
 
 load_dotenv()
 
@@ -46,8 +46,9 @@ def local_time(value):
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
     return render_template("ticket.html", ticket=t, barangay=t.family.barangay,
-                           ahead=people_ahead(t))
+                           position=position, in_line=in_line)
 
 @app.route("/hello")
 def hello():
@@ -141,7 +142,8 @@ def join():
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line}
     
 @app.post("/queue/<int:ticket_id>/leave")
 def leave(ticket_id):
