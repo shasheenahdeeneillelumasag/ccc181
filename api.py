@@ -205,7 +205,10 @@ def update_ticket(ticket_id):
 
 @api.delete("/tickets/<int:ticket_id>")
 def delete_ticket(ticket_id):
-    db.session.delete(db.get_or_404(Ticket, ticket_id))
+    t = db.get_or_404(Ticket, ticket_id)
+    if t.status == "received":
+        return problem(409, "A received ticket cannot be deleted.")
+    db.session.delete(t)
     db.session.commit()
     return "", 204
 
