@@ -16,11 +16,13 @@
 
 | Method and path | Purpose | Success | Errors | Requirement |
 | --- | --- | --- | --- | --- |
-| `GET /api/v1/barangays` | List active barangays and their time slots | 200 | | FR-01 |
+| `GET /api/v1/barangays` | List active barangays and their time slots | 200 | 405 | FR-01 |
 | `DELETE /api/v1/tickets/{id}` | Delete a ticket (not allowed once received) | 204 | 404, 409 | FR-06, FR-07 |
-| `PATCH /api/v1/barangays/{id}` | Rename a barangay, change its time slot, or switch it on/off | 200 | 404, 422 | FR-08 |
+| `PATCH /api/v1/barangays/{id}` | Rename a barangay, change its time slot, or switch it on/off | 200 | 400, 404, 422 | FR-08 |
 | `GET /api/v1/tickets?status=waiting&barangay_id=1` | List tickets, filtered and paged | 200 | 400 | FR-09 |
 | `POST /api/v1/tickets` | A family joins the queue | 201 | 400, 409, 422 | FR-01 |
 | `GET /api/v1/tickets/{id}` | One ticket with its position in line | 200 | 404 | FR-02 |
 | `PATCH /api/v1/tickets/{id}` | Change status (called, received, no-show, left) | 200 | 404, 409, 422 | FR-04, FR-05, FR-06 |
 | `POST /api/v1/barangays/{id}/call-next` | Call the oldest waiting ticket for a barangay | 200 | 404, 409 | FR-04 |
+
+**Changes while building:** added `DELETE /tickets/{id}`. Dropped `POST /barangays` (`PATCH` already lets staff rename or switch off a barangay) and `GET /reports/daily`.
