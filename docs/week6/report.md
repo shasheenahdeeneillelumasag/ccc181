@@ -10,7 +10,7 @@
 | **Student ID** | 2023-0483 |
 | **Section** | CS3B |
 | **Date** | November 30, 2026 |
-| **Pull request** |  |
+| **Pull request** |  https://github.com/shasheenahdeeneillelumasag/ccc181/pull/7 |
 
 ## 2. Plan
 
