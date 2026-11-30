@@ -15,6 +15,8 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Barangay, Family, Ticket, db
+from queries import waiting_list, queue_position, barangay_daily_report, daily_summary, services_today, call_next as call_next_ticket
+from api import api
 
 load_dotenv()
 
@@ -25,6 +27,8 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
+
+app.register_blueprint(api) 
 
 
 @app.route("/")
@@ -45,8 +49,9 @@ def local_time(value):
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
     return render_template("ticket.html", ticket=t, barangay=t.family.barangay,
-                           ahead=people_ahead(t))
+                           position=position, in_line=in_line)
 
 @app.route("/hello")
 def hello():
@@ -140,7 +145,8 @@ def join():
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line}
     
 @app.post("/queue/<int:ticket_id>/leave")
 def leave(ticket_id):
@@ -163,13 +169,7 @@ def delete_ticket(ticket_id):
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .join(Family, Ticket.family_id == Family.id)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Family.barangay_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id)
 
     barangays = all_barangays()
     counts = dict(db.session.execute(
@@ -186,29 +186,25 @@ def staff_dashboard():
     return render_template("staff.html", queue=queue, services=barangays,
                            selected=service_id, waiting_counts=waiting_counts,
                            received=received, has_waiting=has_waiting)
- 
- 
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        barangay_days=barangay_daily_report(),
+    )
+
 @app.post("/staff/call-next")
 def call_next():
-    barangay_id = request.form.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status == "waiting")
-            .order_by(Ticket.created_at)
-            .limit(1))
-    if barangay_id:
-        stmt = (stmt.join(Family, Ticket.family_id == Family.id)
-                    .where(Family.barangay_id == barangay_id))
-    nxt = db.session.scalar(stmt)
-    if nxt is None:
-        flash("No one is waiting.", "warning")
+    service_id = request.form.get("service_id", type=int)
+    t = call_next_ticket(service_id) if service_id else None
+    if t is None:
+        flash("No one is waiting for that barangay.", "info")
     else:
-        nxt.status = "called"
-        nxt.called_at = func.now()
-        db.session.commit()
-        flash(f"Ticket #{nxt.id} is called.", "info")
-    return redirect(url_for("staff_dashboard", service_id=barangay_id))
- 
- 
+        flash(f"Ticket #{t.id} called.", "info")
+    return redirect(url_for("staff_dashboard", service_id=service_id))
 STAFF_ACTIONS = {"call": "called", "serve": "received", "no-show": "no-show"}
 
 

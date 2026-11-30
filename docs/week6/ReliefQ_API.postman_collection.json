@@ -1,0 +1,1010 @@
+{
+  "info": {
+    "_postman_id": "9368bab0-bc4d-4767-9849-5324317836d5",
+    "name": "ReliefQ API",
+    "description": "Run with Run collection, top to bottom. Creates tickets named 'Postman Family <timestamp>'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50437754"
+  },
+  "item": [
+    {
+      "name": "GET /barangays",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\nconst list = pm.response.json();\npm.test(\"returns a non-empty list of barangays\", () => {\n  pm.expect(list).to.be.an(\"array\").that.is.not.empty;\n  pm.expect(list[0]).to.have.all.keys(\"id\", \"name\", \"slot_time\", \"active\");\n});\npm.collectionVariables.set(\"barangay_id\", list[0].id);\npm.collectionVariables.set(\"barangay_slot\", list[0].slot_time);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE /barangays",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 405\", () => pm.response.to.have.status(405));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /tickets",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"family_a\", \"Postman Family \" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));\nconst body = pm.response.json();\npm.test(\"returns a waiting ticket\", () => {\n  pm.expect(body.status).to.eql(\"waiting\");\n  pm.expect(body.head_name).to.eql(pm.collectionVariables.get(\"family_a\"));\n  pm.expect(body.position).to.be.a(\"number\");\n});\npm.test(\"has a Location header\", () => {\n  pm.response.to.have.header(\"Location\");\n  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/v1/tickets/\" + body.id);\n});\npm.collectionVariables.set(\"ticket_id\", body.id);\npm.test(\"has the ticket fields\", () => {\n  pm.expect(pm.response.json()).to.have.all.keys(\"id\", \"status\", \"family_id\", \"head_name\",\n    \"household_size\", \"barangay_id\", \"barangay\", \"position\", \"in_line\", \"created_at\", \"called_at\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"head_name\": \"{{family_a}}\", \"household_size\": 4, \"barangay_id\": {{barangay_id}} }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"says the family already has an open ticket\", () => {\n  pm.expect(pm.response.json().title).to.include(\"open ticket\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"head_name\": \"{{family_a}}\", \"household_size\": 4, \"barangay_id\": {{barangay_id}} }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"names the bad fields\", () => {\n  const errors = pm.response.json().errors;\n  pm.expect(errors).to.have.property(\"head_name\");\n  pm.expect(errors).to.have.property(\"household_size\");\n  pm.expect(errors).to.have.property(\"barangay_id\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"head_name\": \"\", \"household_size\": 0, \"barangay_id\": 999999999 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\nconst body = pm.response.json();\npm.test(\"is the ticket we created\", () => {\n  pm.expect(body.id).to.eql(Number(pm.collectionVariables.get(\"ticket_id\")));\n  pm.expect(body.status).to.eql(\"waiting\");\n});\npm.test(\"shows the place in line\", () => {\n  pm.expect(body.position).to.be.a(\"number\");\n  pm.expect(body.in_line).to.be.at.least(body.position);\n});\npm.test(\"has the ticket fields\", () => {\n  pm.expect(pm.response.json()).to.have.all.keys(\"id\", \"status\", \"family_id\", \"head_name\",\n    \"household_size\", \"barangay_id\", \"barangay\", \"position\", \"in_line\", \"created_at\", \"called_at\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticket_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"title is Not Found\", () => pm.expect(pm.response.json().title).to.eql(\"Not Found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/999999999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "999999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\nconst body = pm.response.json();\npm.test(\"is a page of waiting tickets\", () => {\n  pm.expect(body.items).to.be.an(\"array\");\n  pm.expect(body.total).to.be.a(\"number\");\n  pm.expect(body.limit).to.eql(100);\n  pm.expect(body.offset).to.eql(0);\n  body.items.forEach(t => pm.expect(t.status).to.eql(\"waiting\"));\n});\npm.test(\"contains the ticket we created\", () => {\n  pm.expect(body.items.map(t => t.id)).to.include(Number(pm.collectionVariables.get(\"ticket_id\")));\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets?status=waiting&barangay_id={{barangay_id}}&limit=100",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "waiting"
+            },
+            {
+              "key": "barangay_id",
+              "value": "{{barangay_id}}"
+            },
+            {
+              "key": "limit",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"names the bad status\", () => pm.expect(pm.response.json().title).to.include(\"unknown\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets?status=unknown",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "unknown"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /barangays/{id}/call-next",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\nconst body = pm.response.json();\npm.test(\"returns a called ticket\", () => {\n  pm.expect(body.status).to.eql(\"called\");\n  pm.expect(body.called_at).to.not.eql(null);\n});\npm.collectionVariables.set(\"called_id\", body.id);\npm.test(\"has the ticket fields\", () => {\n  pm.expect(pm.response.json()).to.have.all.keys(\"id\", \"status\", \"family_id\", \"head_name\",\n    \"household_size\", \"barangay_id\", \"barangay\", \"position\", \"in_line\", \"created_at\", \"called_at\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays/{{barangay_id}}/call-next",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays",
+            "{{barangay_id}}",
+            "call-next"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /barangays/{id}/call-next",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"title is Not Found\", () => pm.expect(pm.response.json().title).to.eql(\"Not Found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays/999999999/call-next",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays",
+            "999999999",
+            "call-next"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\npm.test(\"ticket is received\", () => {\n  const body = pm.response.json();\n  pm.expect(body.status).to.eql(\"received\");\n  pm.expect(body.position).to.eql(null);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"received\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{called_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{called_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"explains the change\", () => {\n  pm.expect(pm.response.json().title).to.eql(\"Cannot go from received to waiting.\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"waiting\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{called_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{called_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"names the status field\", () => {\n  pm.expect(pm.response.json().errors).to.have.property(\"status\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"bogus\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{called_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{called_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 409\", () => pm.response.to.have.status(409));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"explains why\", () => {\n  pm.expect(pm.response.json().title).to.eql(\"A received ticket cannot be deleted.\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{called_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{called_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /tickets",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"family_b\", \"Postman Family B \" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));\nconst body = pm.response.json();\npm.test(\"returns a waiting ticket\", () => pm.expect(body.status).to.eql(\"waiting\"));\npm.test(\"has a Location header\", () => pm.response.to.have.header(\"Location\"));\npm.collectionVariables.set(\"ticket_b_id\", body.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"head_name\": \"{{family_b}}\", \"household_size\": 2, \"barangay_id\": {{barangay_id}} }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\npm.test(\"ticket is left\", () => pm.expect(pm.response.json().status).to.eql(\"left\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"left\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_b_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticket_b_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 204\", () => pm.response.to.have.status(204));\npm.test(\"body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_b_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticket_b_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"title is Not Found\", () => pm.expect(pm.response.json().title).to.eql(\"Not Found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_b_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticket_b_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE /tickets/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"title is Not Found\", () => pm.expect(pm.response.json().title).to.eql(\"Not Found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_b_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticket_b_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /barangays/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));\nconst body = pm.response.json();\npm.test(\"returns the barangay\", () => {\n  pm.expect(body).to.have.all.keys(\"id\", \"name\", \"slot_time\", \"active\");\n  pm.expect(body.id).to.eql(Number(pm.collectionVariables.get(\"barangay_id\")));\n  pm.expect(body.slot_time).to.eql(pm.collectionVariables.get(\"barangay_slot\"));\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"slot_time\": \"{{barangay_slot}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays/{{barangay_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays",
+            "{{barangay_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /barangays/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 422\", () => pm.response.to.have.status(422));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"names the bad fields\", () => {\n  const errors = pm.response.json().errors;\n  pm.expect(errors).to.have.property(\"slot_time\");\n  pm.expect(errors).to.have.property(\"active\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"slot_time\": \"25:99\", \"active\": \"yes\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays/{{barangay_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays",
+            "{{barangay_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /barangays/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays/{{barangay_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays",
+            "{{barangay_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /barangays/{id}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));\npm.test(\"error has the standard shape\", () => {\n  const b = pm.response.json();\n  pm.expect(b).to.have.property(\"title\");\n  pm.expect(b.status).to.eql(pm.response.code);\n});\npm.test(\"title is Not Found\", () => pm.expect(pm.response.json().title).to.eql(\"Not Found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"active\": true }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/barangays/999999999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "barangays",
+            "999999999"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "const req = pm.request;\r",
+          "const query = req.url.getQueryString();\r",
+          "const loc = pm.response.headers.get(\"Location\");\r",
+          "console.log(\r",
+          "  \"### \" + req.method + \" \" + req.url.getPath() + (query ? \"?\" + query : \"\") +\r",
+          "  \" -> \" + pm.response.code + \" \" + pm.response.status + (loc ? \" | Location: \" + loc : \"\")\r",
+          ");\r",
+          "if (req.body && req.body.raw) {\r",
+          "  console.log(\"REQUEST BODY: \" + pm.variables.replaceIn(req.body.raw));\r",
+          "}\r",
+          "console.log(\"RESPONSE BODY: \" + (pm.response.text() || \"(empty)\"));"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "barangay_id",
+      "value": ""
+    },
+    {
+      "key": "barangay_slot",
+      "value": ""
+    },
+    {
+      "key": "family_a",
+      "value": ""
+    },
+    {
+      "key": "ticket_id",
+      "value": ""
+    },
+    {
+      "key": "called_id",
+      "value": ""
+    },
+    {
+      "key": "family_b",
+      "value": ""
+    },
+    {
+      "key": "ticket_b_id",
+      "value": ""
+    }
+  ]
+}
