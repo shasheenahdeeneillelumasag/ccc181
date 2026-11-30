@@ -12,16 +12,16 @@
 
 | ID | Requirement | Priority | Stores data? | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-01 | A family can join the queue by entering the head of the family's name, the number of family members, and their barangay with its time slot. | Must | Yes | This week |
-| FR-02 | A family can see their ticket number, status, and how many families/people  are ahead of them. | Must | Yes | This week |
+| FR-01 | A family can join the queue by entering the head of the family's name, the number of family members, and their barangay with its time slot. | Must | Yes | Built |
+| FR-02 | A family can see their ticket number, status, and how many families/people  are ahead of them. | Must | Yes | Built |
 | FR-03 | A family can see their status change within 10 seconds without reloading the page. | Should | Yes | Built (Week 3) |
-| FR-04 | A staff member can call the next waiting family for a barangay | Must | Yes | This week |
-| FR-05 | A staff member can mark a called family as received or no-show | Must | Yes | This week |
-| FR-06 | A family can leave the queue before they receive their goods | Must | Yes | This week |
-| FR-07 ★ | A staff member can see which families already received goods, so that no family gets goods twice. | Must | Yes | This week |
-| FR-08 | A staff member can add, rename, and switch off a barangay and its time slot. | Must | Yes | This week |
-| FR-09 | A staff member can filter the waiting list by barangay. | Should | No | This week |
-| FR-10 ★ | A staff member can see how many families are waiting in each barangay. | Should | Yes | This week |
+| FR-04 | A staff member can call the next waiting family for a barangay | Must | Yes | Built |
+| FR-05 | A staff member can mark a called family as received or no-show | Must | Yes | Built |
+| FR-06 | A family can leave the queue before they receive their goods | Must | Yes | Built |
+| FR-07 ★ | A staff member can see which families already received goods, so that no family gets goods twice. | Must | Yes | Later |
+| FR-08 | A staff member can add, rename, and switch off a barangay and its time slot. | Must | Yes | Built |
+| FR-09 | A staff member can filter the waiting list by barangay. | Should | No | Built |
+| FR-10 ★ | A staff member can see how many families are waiting in each barangay. | Should | Yes | Built |
 | FR-11 | A staff member can give a ticket number on paper to a family without a phone, so they are not left out | Won't (This Semester) | Yes | Dropped |
 | FR-12 ★ | A senior citizen or a person with disability can join a priority lane that is served first. | Should | Yes | Later |
 | FR-13 ★ | A family cannot join the queue again while they still have a waiting or called ticket in the same barangay. | Should | Yes | Built (Week 4) |
