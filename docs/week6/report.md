@@ -50,9 +50,15 @@ WHERE t.status IN ('waiting', 'called')
 ORDER BY t.created_at, t.id;
 ```
 
-`SELECT` statements before: 9. After: 4. Row-count check: 5 rows, matching the 5 rows on `/staff`.
+`SELECT` statements before: 9
+![SELECT statements before (9 queries)](screenshots/select-before.png)
 
-![Staff dashboard](screenshots/staff-dashboard.png)
+`SELECT` statements after: 4
+![SELECT statements after (4 queries)](screenshots/select-after.png)
+
+Row-count check: 5 rows, matching the 5 rows on `/staff`.
+
+![Row-count check matching Staff dashboard](screenshots/select-matching.png)
 
 ### 2. Window function: position in line
 
